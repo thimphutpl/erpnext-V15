@@ -4,12 +4,43 @@
 frappe.query_reports["Outstanding Advances"] = {
     filters: [
         {
-            fieldname: "fiscal_year",
-            label: __("Fiscal Year"),
-            fieldtype: "Link",
-            options: "Fiscal Year",
-            default: frappe.defaults.get_user_default("fiscal_year"),
-            reqd: 1
+            "fieldname": "fiscal_year",
+            "label": __("Fiscal Year"),
+            "fieldtype": "Link",
+            "options": "Fiscal Year",
+            "default": frappe.defaults.get_user_default("fiscal_year"),
+            "reqd": 1,
+            "on_change": function (query_report) {
+                var fiscal_year = query_report.get_values().fiscal_year;
+                if (!fiscal_year) {
+                    return;
+                }
+                frappe.call({
+                    method: "frappe.client.get_value",
+                    args: {
+                        "doctype": "Fiscal Year",
+                        "filters": { "name": fiscal_year },
+                        "fieldname": ["year_start_date", "year_end_date"]
+                    },
+                    callback: function (r) {
+                        if (r.message) {
+                            // Set the from_date and to_date filters
+                            var from_date_filter = query_report.get_filter("from_date");
+                            var to_date_filter = query_report.get_filter("to_date");
+
+                            if (from_date_filter) {
+                                from_date_filter.set_value(r.message.year_start_date);
+                            }
+                            if (to_date_filter) {
+                                to_date_filter.set_value(r.message.year_end_date);
+                            }
+
+                            // Refresh the report
+                            query_report.refresh();
+                        }
+                    }
+                });
+            }
         },
         {
             fieldname: "company",
@@ -95,20 +126,32 @@ frappe.query_reports["Outstanding Advances"] = {
             fieldtype: "Link",
             options: "Source of Fund"
         },
+        // {
+        //     "fieldname": "from_date",
+        //     "label": __("From Date"),
+        //     "fieldtype": "Date",
+
+        //     "default": frappe.datetime.month_start(),
+        //     "reqd": 1
+        // },
+        // {
+        //     "fieldname": "to_date",
+        //     "label": __("To Date"),
+        //     "fieldtype": "Date",
+        //     "default": frappe.datetime.month_end(),
+        //     "reqd": 1
+        // },
         {
             "fieldname": "from_date",
             "label": __("From Date"),
             "fieldtype": "Date",
-
-            "default": frappe.datetime.month_start(),
-            "reqd": 1
+            "default": frappe.defaults.get_user_default("year_start_date"),
         },
         {
             "fieldname": "to_date",
             "label": __("To Date"),
             "fieldtype": "Date",
-            "default": frappe.datetime.month_end(),
-            "reqd": 1
+            "default": frappe.defaults.get_user_default("year_end_date"),
         },
     ],
 
