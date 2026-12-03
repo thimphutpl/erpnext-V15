@@ -245,11 +245,6 @@ def get_data(filters):
 		FROM `tabAdvance Entry` ae
 		INNER JOIN `tabMobilisation Entry Item` mei
 			ON mei.parent = ae.name
- 
-
-	
-		
-
 		INNER JOIN `tabBudget Activity` ba
 			ON mei.budget_activity = ba.name
 		INNER JOIN `tabBudget Sub Activity` bsf

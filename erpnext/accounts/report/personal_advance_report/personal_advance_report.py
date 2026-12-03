@@ -366,7 +366,7 @@
 #                             gl.account IN (
 #                                 '88.01 - Personal Advances - RBA',
 #                                 '88.01 - Personal Advances - RBG'
-                                
+								
 #                             )
 #                             AND gl.voucher_subtype = 'Other Voucher'
 #                         )
@@ -448,15 +448,21 @@ def get_columns(filters):
 			"options": "Fiscal Year",
 			"width": 120
 		},
-        {
-            "label":"Code",
-            "fieldname":"code",
-            "fieldtype": "Data",
+		{
+			"label":"Party Type",
+			"fieldname":"party_type",
+			"fieldtype":"Data",
+			"width": 120
+		},
+		{
+			"label":"Code",
+			"fieldname":"code",
+			"fieldtype": "Data",
 			"width": 180
 
-        },
+		},
 		{
-			"label": "Employee Name",
+			"label": "Employee/Customer Name",
 			"fieldname": "employee_name",
 			"fieldtype": "Data",
 			"width": 180,
@@ -468,38 +474,38 @@ def get_columns(filters):
 			"options": "Cost Center",
 			"width": 120
 		},
-        {
-            "label":"Budget Activity",
-            "fieldname":"budget_activity",
-            "fieldtype": "Link",
-            "options": "Budget Activity",
-            "width": 180
-        },
-        {
-            "label":"Budget Sub Activity",
-            "fieldname":"budget_sub_activity",
-            "fieldtype": "Link",
-            "options": "Budget Sub Activity",
-            "width": 180
-        },
-        {
-            "label":"Program Code",
-            "fieldname":"program_code",
-            "fieldtype": "Data",
-            "width": 180
-        },
-        {
-            "label":"Budget Activity Code",
-            "fieldname":"budget_activity_code",
-            "fieldtype": "Data",
-            "width": 180
-        },
-        {
-            "label":"Budget Sub Activity Code",
-            "fieldname":"budget_sub_activity_code",
-            "fieldtype": "Data",
-            "width": 180
-        },
+		{
+			"label":"Budget Activity",
+			"fieldname":"budget_activity",
+			"fieldtype": "Link",
+			"options": "Budget Activity",
+			"width": 180
+		},
+		{
+			"label":"Budget Sub Activity",
+			"fieldname":"budget_sub_activity",
+			"fieldtype": "Link",
+			"options": "Budget Sub Activity",
+			"width": 180
+		},
+		{
+			"label":"Program Code",
+			"fieldname":"program_code",
+			"fieldtype": "Data",
+			"width": 180
+		},
+		{
+			"label":"Budget Activity Code",
+			"fieldname":"budget_activity_code",
+			"fieldtype": "Data",
+			"width": 180
+		},
+		{
+			"label":"Budget Sub Activity Code",
+			"fieldname":"budget_sub_activity_code",
+			"fieldtype": "Data",
+			"width": 180
+		},
 		{
 			"label": "Posting Date",
 			"fieldname": "posting_date",
@@ -532,24 +538,24 @@ def get_columns(filters):
 			"fieldtype": "Float",
 			"width": 140,
 		},
-        {
-           "label":"Remark",
-           "fieldname":"remark",
-           "fieldtype": "Data",
-           "width": 120
-        },
+		{
+		   "label":"Remark",
+		   "fieldname":"remark",
+		   "fieldtype": "Data",
+		   "width": 120
+		},
 		{
 			"label": "Voucher Type",
 			"fieldname": "voucher_type",
 			"fieldtype": "Data",
 			"width": 120,
 		},
-        {
-            "label": "Source of Fund",
-            "fieldname": "source_of_fund",
-            "fieldtype": "Data",
-            "width": 120
-        },
+		{
+			"label": "Source of Fund",
+			"fieldname": "source_of_fund",
+			"fieldtype": "Data",
+			"width": 120
+		},
 		{
 			
 			"label": "Voucher No",
@@ -569,178 +575,215 @@ def get_columns(filters):
 
 def get_data(filters):
 
-    # conditions = [
-    #     "gl.is_cancelled = 0",
-    #     """
-    #     (
-    #         (
-    #             gl.against_voucher_type IN (
-    #                 'Employee Advance',
-    #                 'Payroll Entry',
-    #                 'Advance',
-    #                 'Advance Settlement'
-    #             )
-    #             OR
-    #             (
-    #                 gl.account IN (
-    #                     '88.01 - Personal Advances - RBA',
-    #                     '88.01 - Personal Advances - RBG'
-    #                 )
-    #                 AND gl.voucher_subtype = 'Other Voucher'
+	# conditions = [
+	#     "gl.is_cancelled = 0",
+	#     """
+	#     (
+	#         (
+	#             gl.against_voucher_type IN (
+	#                 'Employee Advance',
+	#                 'Payroll Entry',
+	#                 'Advance',
+	#                 'Advance Settlement'
+	#             )
+	#             OR
+	#             (
+	#                 gl.account IN (
+	#                     '88.01 - Personal Advances - RBA',
+	#                     '88.01 - Personal Advances - RBG'
+	#                 )
+	#                 AND gl.voucher_subtype = 'Other Voucher'
 	# 				AND (
 	# 					gl.against_voucher_type IS NULL
-    #                     OR gl.against_voucher_type != 'Advance Settlement'
+	#                     OR gl.against_voucher_type != 'Advance Settlement'
 					
 	# 				)
-    #             )
-    #         )
+	#             )
+	#         )
 
-    #     )
-    #     """
-    # ]
-    conditions = [
-        "gl.is_cancelled = 0",
-        """
-        gl.account IN (
-            '88.01 - Personal Advances - RBA',
-            '88.01 - Personal Advances - RBG'
-        )
-        """,
-        """
-        (
-            gl.against_voucher_type IN (
-                'Employee Advance',
-                'Payroll Entry',
-                'Advance',
-                'Advance Settlement'
-            )
-            OR
-            (
-                gl.voucher_subtype = 'Other Voucher'
-                AND (
-                    gl.against_voucher_type IS NULL
-                    OR gl.against_voucher_type != 'Advance Settlement'
-                )
-            )
-        )
-        """
-    ]
+	#     )
+	#     """
+	# ]
+	conditions = [
+		"gl.is_cancelled = 0",
+		"""
+		gl.account IN (
+			'88.01 - Personal Advances - RBA',
+			'88.01 - Personal Advances - RBG'
+		)
+		""",
+		"""
+		(
+			gl.against_voucher_type IN (
+				'Employee Advance',
+				'Payroll Entry',
+				'Advance',
+				'Advance Settlement'
+			)
+			OR
+			(
+				gl.voucher_subtype = 'Other Voucher'
+				AND (
+					gl.against_voucher_type IS NULL
+					OR gl.against_voucher_type != 'Advance Settlement'
+				)
+			)
+		)
+		"""
+	]
 
-    values = []
+	values = []
 
-    if filters.get("fiscal_year"):
-        conditions.append("gl.fiscal_year = %s")
-        values.append(filters.get("fiscal_year"))
+# CASE parameters come first because they appear first in SQL
+	values.extend([
+		filters.get("from_date"),
+		filters.get("to_date")
+	])
 
-    if filters.get("from_date") and filters.get("to_date"):
-        conditions.append("gl.posting_date BETWEEN %s AND %s")
-        values.extend([
-            filters.get("from_date"),
-            filters.get("to_date")
-        ])
+	if filters.get("fiscal_year"):
+		conditions.append("gl.fiscal_year = %s")
+		values.append(filters.get("fiscal_year"))
 
-    if filters.get("company"):
-        conditions.append("gl.company = %s")
-        values.append(filters.get("company"))
+	# if filters.get("from_date") and filters.get("to_date"):
+	#     conditions.append("gl.posting_date BETWEEN %s AND %s")
+	#     values.extend([
+	#         filters.get("from_date"),
+	#         filters.get("to_date")
+	#     ])
+	if filters.get("to_date"):
+		conditions.append("gl.posting_date <= %s")
+		values.append(filters.get("to_date"))
 
-    if filters.get("employee"):
-        conditions.append("gl.party = %s")
-        values.append(filters.get("employee"))
+	if filters.get("company"):
+		conditions.append("gl.company = %s")
+		values.append(filters.get("company"))
 
-    where_clause = " AND ".join(conditions)
+	if filters.get("party_type"):
+		conditions.append("gl.party_type = %s")
+		values.append(filters.get("party_type"))
+	if filters.get("party"):
+		conditions.append("gl.party= %s")
+		values.append(filters.get("party"))
+	
+	
 
-    query = f"""
-        SELECT
-            gl.company AS company,
-            gl.fiscal_year AS fiscal_year,
-            gl.party as code,
-            emp.employee_name,
-            gl.cost_center,
-            gl.posting_date,
-            gl.account,
-            gl.voucher_type,
-            gl.voucher_no,
-            gl.against_voucher_type,
-            gl.remarks as remark,
-            
-            gl.source_of_fund as source_of_fund,
-            gl.budget_activity as budget_activity,
-            gl.budget_sub_activity as budget_sub_activity,
-            c.program_code as program_code,
-            ba.activity_code as budget_activity_code,
-            bsf.sub_activity_code as budget_sub_activity_code,
+	where_clause = " AND ".join(conditions)
 
-            /* Advance */
-            SUM(
-                CASE
-                    WHEN gl.against_voucher_type IN ('Employee Advance','Advance')
-                    THEN COALESCE(gl.debit, 0)
-                    ELSE 0
-                END
-            ) AS advance_amount,
+	query = f"""
+		SELECT
+			gl.company AS company,
+			gl.fiscal_year AS fiscal_year,
+			gl.party_type as party_type,
+			gl.party as code,
+			CASE
+				WHEN gl.party_type = 'Employee' THEN emp.employee_name
+				WHEN gl.party_type = 'Customer' THEN cust.customer_name
+				ELSE gl.party
+			END AS employee_name,
+			gl.cost_center,
+			gl.posting_date,
+			gl.account,
+			gl.voucher_type,
+			gl.voucher_no,
+			gl.against_voucher_type,
+			GROUP_CONCAT(
+    DISTINCT CASE
+        WHEN gl.against_voucher_type = 'Employee Advance'
+        THEN NULLIF(TRIM(gl.remarks), '')
 
-            /* Paid */
-            SUM(
-                CASE
-                    WHEN (
-                        gl.against_voucher_type IN ('Payroll Entry','Advance Settlement')
-                        OR
-                        (
-                            gl.account IN (
-                                '88.01 - Personal Advances - RBA',
-                                '88.01 - Personal Advances - RBG'
-                                
-                            )
-                            AND gl.voucher_subtype = 'Other Voucher'
-                        )
-                    )
-                    THEN COALESCE(gl.credit, 0)
-                    ELSE 0
-                END
-            ) AS paid_amount,
+        WHEN gl.against_voucher_type = 'Advance'
+            AND gl.posting_date BETWEEN %s AND %s
+        THEN NULLIF(TRIM(gl.remarks), '')
 
-            /* Outstanding */
-            SUM(
-                CASE
-                    WHEN gl.against_voucher_type IN ('Employee Advance','Advance')
-                    THEN COALESCE(gl.debit, 0)
+        ELSE NULL
+    END
+    SEPARATOR '\n'
+) AS remark,
+						
+			gl.source_of_fund as source_of_fund,
+			gl.budget_activity as budget_activity,
+			gl.budget_sub_activity as budget_sub_activity,
+			c.program_code as program_code,
+			ba.activity_code as budget_activity_code,
+			bsf.sub_activity_code as budget_sub_activity_code,
 
-                    WHEN (
-                        gl.against_voucher_type IN ('Payroll Entry','Advance settlement') 
-                        OR
-                        (
-                            gl.account IN (
-                                '88.01 - Personal Advances - RBA',
-                                '88.01 - Personal Advances - RBG'
-                            )
-                            AND gl.voucher_subtype = 'Other Voucher'
-                        )
-                    )
-                    THEN -COALESCE(gl.credit, 0)
+			/* Advance */
+			SUM(
+				CASE
+					WHEN gl.against_voucher_type IN ('Employee Advance','Advance')
+					THEN COALESCE(gl.debit, 0)
+					ELSE 0
+				END
+			) AS advance_amount,
 
-                    ELSE 0
-                END
-            ) AS total_outstanding
+			/* Paid */
+			SUM(
+				CASE
+					WHEN (
+						gl.against_voucher_type IN ('Payroll Entry','Advance Settlement')
+						OR
+						(
+							gl.account IN (
+								'88.01 - Personal Advances - RBA',
+								'88.01 - Personal Advances - RBG'
+								
+							)
+							AND gl.voucher_subtype = 'Other Voucher'
+						)
+					)
+					THEN COALESCE(gl.credit, 0)
+					ELSE 0
+				END
+			) AS paid_amount,
 
-        FROM `tabGL Entry` gl
+			/* Outstanding */
+			SUM(
+				CASE
+					WHEN gl.against_voucher_type IN ('Employee Advance','Advance')
+					THEN COALESCE(gl.debit, 0)
 
-        INNER JOIN `tabEmployee` emp
-            ON emp.name = gl.party
-        INNER JOIN `tabBudget Activity` ba
-            ON gl.budget_activity = ba.name
-        INNER JOIN `tabBudget Sub Activity` bsf
-            ON gl.budget_sub_activity = bsf.name
-        INNER JOIN `tabCompany` c
-            ON gl.company = c.name
-       
+					WHEN (
+						gl.against_voucher_type IN ('Payroll Entry','Advance settlement') 
+						OR
+						(
+							gl.account IN (
+								'88.01 - Personal Advances - RBA',
+								'88.01 - Personal Advances - RBG'
+							)
+							AND gl.voucher_subtype = 'Other Voucher'
+						)
+					)
+					THEN -COALESCE(gl.credit, 0)
 
-        WHERE {where_clause}
+					ELSE 0
+				END
+			) AS total_outstanding
 
-        GROUP BY
-            gl.party
+		FROM `tabGL Entry` gl
+		
 
-        ORDER BY
-            gl.party ASC
-    """
+		LEFT JOIN `tabEmployee` emp
+			ON emp.name = gl.party
+			AND gl.party_type = 'Employee'
 
-    return frappe.db.sql(query, values, as_dict=True)
+		LEFT JOIN `tabCustomer` cust
+			ON cust.name = gl.party
+			AND gl.party_type = 'Customer'
+		LEFT JOIN `tabBudget Activity` ba
+			ON gl.budget_activity = ba.name
+		LEFT JOIN `tabBudget Sub Activity` bsf
+			ON gl.budget_sub_activity = bsf.name
+		INNER JOIN `tabCompany` c
+			ON gl.company = c.name
+	   
+
+		WHERE {where_clause}
+
+		GROUP BY
+			gl.party
+
+		ORDER BY
+			gl.party ASC
+	"""
+
+	return frappe.db.sql(query, values, as_dict=True)

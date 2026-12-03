@@ -115,7 +115,7 @@ class AdvanceSettlement(Document):
 			total_amount = flt(item.total_amount)
 			balance_amount = flt(item.balance_amount)
 
-			if (balance_amount + allocated_amount) > flt(item.advance_amount):
+			if allocated_amount > balance_amount:
 				frappe.throw(
 				_("Allocated Amount cannot be greater than Advance Amount for {0}. "
 				"Allocated Amount: {1}, Balance Amount: {2}").format(
@@ -360,7 +360,7 @@ class AdvanceSettlement(Document):
 	
 		
 		
-		if credit_account_type in ("Payable", "Receivable") or account_type in ("Payable", "Receivable") or tds_account in ("Payable", "Receivable") or retention_account in ("Payable", "Receivable")or expense_account_type in ("Payable", "Receivable"):
+		if credit_account_type in ("Payable", "Receivable","Expense Account") or account_type in ("Payable", "Receivable","Expense Account") or tds_account in ("Payable", "Receivable","Expense Account") or retention_account in ("Payable", "Receivable","Expense Account")or expense_account_type in ("Payable", "Receivable","Expense Account"):
 			party_type = self.party_type
 			party = self.customer
 

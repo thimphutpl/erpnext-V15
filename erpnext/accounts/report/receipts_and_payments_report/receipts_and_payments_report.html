@@ -485,7 +485,7 @@
 %}
 <div class="printed-date">
     <p class="printed-date-text">Printed Date. {%= frappe.datetime.now_datetime().split(" ")[0].split("-").reverse().join("/") %}</p>
-    <p class="printed-date-text">For the Month of {%= filters.month || "" %} ({%= filters.fiscal_year %})</p>
+    <p class="printed-date-text">For the Month of   {%= new Date(filters.from_date + "T00:00:00").toLocaleString("en-US", { month: "long" }) %}-({%= filters.fiscal_year %})</p>
 </div>
 
 <table class="table table-bordered"
@@ -550,7 +550,8 @@
                     grand_cumulative_balance += cumulative_balance;
                 }
             %}
-
+            
+          
             <tr>
                 <td style="text-align: center;">
                     {% if (indent === 0) { %}
@@ -561,7 +562,7 @@
                 </td>
 
                 <td>
-                    {% if (indent === 0) { %}
+                    {% if (indent === 1) { %}
                         <span style="font-weight: bold;">
                             {%= account_name %}
                         </span>
@@ -601,6 +602,9 @@
                         {%= show_amount(row.cumulative_balance) %}
                     {% } %}
                 </td>
+                <!-- <td class="amount-bold">
+                    {%= show_amount(row.cumulative_balance) %}
+                </td> -->
             </tr>
 
         {% } %}
@@ -634,7 +638,7 @@
         </tr>
     </tbody>
 </table>
-<div style="display: flex; justify-content: space-evenly; width: 100%; margin-top: 80px;">
+<div style="display: flex; justify-content: space-around; width: 100%; margin-top: 80px;">
 
     <div style="text-align: center;">
         <p>(Signature)</p>

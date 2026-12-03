@@ -605,12 +605,12 @@ def get_columns(filters):
 			"fieldtype": "Float",
 			"width": 130,
 		},
-		# {
-		# 	"label": _("Balance ({0})").format(currency),
-		# 	"fieldname": "balance",
-		# 	"fieldtype": "Float",
-		# 	"width": 130,
-		# },
+		{
+			"label": _("Balance ({0})").format(currency),
+			"fieldname": "balance",
+			"fieldtype": "Float",
+			"width": 130,
+		},
 	]
 
 	if filters.get("add_values_in_transaction_currency"):
@@ -618,7 +618,7 @@ def get_columns(filters):
 			{
 				"label": _("Debit (Transaction)"),
 				"fieldname": "debit_in_transaction_currency",
-				"fieldtype": "Currency",
+				"fieldtype": "Float",
 				"width": 130,
 				"options": "transaction_currency",
 			},

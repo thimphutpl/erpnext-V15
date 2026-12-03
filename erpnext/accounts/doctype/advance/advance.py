@@ -257,10 +257,10 @@ class Advance(Document):
 			"name"
 		)
 
-		if debit_account_type in ("Payable", "Receivable") or account_type in ("Payable", "Receivable"):
+		if debit_account_type in ("Payable", "Receivable","Expense Account") or account_type in ("Payable", "Receivable","Expense Account"):
 			party_type = self.party_type
 			party = self.customer
-		elif debit_account_type == "Expense Account":
+		elif debit_account_type == "Cash":
 			party_type = ""
 			party = ""
 		remarks = []
@@ -289,7 +289,7 @@ class Advance(Document):
 				"reference_name": self.name,
 				"cost_center": self.cost_center,
 				"credit_in_account_currency": self.total_amount,
-				"credit": self.total_amount,
+				"credit": self.total_amount
 			})
 
 		for item in self.advance_details:
