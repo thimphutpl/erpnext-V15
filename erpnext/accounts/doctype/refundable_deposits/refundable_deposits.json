@@ -26,7 +26,10 @@
   "section_break_hkvz",
   "opening_balance",
   "section_break_fcvs",
+  "board_head_deposit",
+  "column_break_zltn",
   "account_deposit",
+  "section_break_bahc",
   "get_all_other_deposite",
   "section_break_jssq",
   "other_deposits",
@@ -217,12 +220,28 @@
   {
    "fieldname": "section_break_hkvz",
    "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:!doc.is_opening",
+   "fieldname": "board_head_deposit",
+   "fieldtype": "Link",
+   "label": "Board Head",
+   "mandatory_depends_on": "eval:!doc.is_opening",
+   "options": "Account"
+  },
+  {
+   "fieldname": "column_break_zltn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "section_break_bahc",
+   "fieldtype": "Section Break"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-09 21:39:04.770763",
+ "modified": "2026-12-07 09:57:53.970204",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Refundable Deposits",

@@ -33,10 +33,19 @@ frappe.ui.form.on("Refundable Deposits", {
                 }
             }
         })
+        frm.set_query("board_head_deposit",function(){
+            return {
+                filters: {
+                    company: frm.doc.company,
+                    is_group: 1
+                }
+            }
+        })
         frm.set_query("account_deposit",function(){
             return {
                 filters: {
                     company: frm.doc.company,
+                    parent_account:frm.doc.board_head_deposit,
                     is_group: 0
                 }
             }

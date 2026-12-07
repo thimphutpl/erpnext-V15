@@ -23,6 +23,7 @@ class RefundableDeposits(Document):
 		amended_from: DF.Link | None
 		amount: DF.Currency
 		board_head: DF.Link
+		board_head_deposit: DF.Link | None
 		branch: DF.Link
 		company: DF.Link
 		cost_center: DF.Link
@@ -252,7 +253,7 @@ class RefundableDeposits(Document):
 				mof_entry.posting_date = self.posting_date
 				mof_entry.branch = self.branch
 				mof_entry.cost_center = self.cost_center
-				mof_entry.board_head = self.board_head
+				mof_entry.board_head = self.board_head_deposit
 				mof_entry.account = row.account
 				mof_entry.party_type = row.party_type
 				mof_entry.party = row.party
