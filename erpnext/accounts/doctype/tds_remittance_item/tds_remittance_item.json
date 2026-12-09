@@ -14,6 +14,7 @@
   "invoice_type",
   "bill_amount",
   "bill_no",
+  "remark",
   "cb_3",
   "tax_account",
   "invoice_no",
@@ -128,12 +129,18 @@
    "fieldtype": "Date",
    "label": "Bill Date",
    "read_only": 1
+  },
+  {
+   "fieldname": "remark",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Remark"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2024-08-22 22:46:59.886662",
+ "modified": "2026-11-09 14:06:20.971598",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "TDS Remittance Item",

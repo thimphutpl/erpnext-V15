@@ -166,18 +166,29 @@ class JournalEntry(AccountsController):
 		self.validate_depr_entry_voucher_type()
 		self.validate_advance_accounts()
 		self.set_broad_head_from_account()
+		# if self.workflow_state=="Draft":
+		# 	# self.budget_validation()
+		# 	# for d in self.get("accounts"):
+		# 	# 	is_deposit_work = frappe.db.get_value(
+		# 	# 		"Account", d.account, "is_deposit_work"
+		# 	# 	)
+		# 	# 	if is_deposit_work == 1:
+					
+		# 	# 		self.validate_deposit_work()
+		# 	# 	else:
+					
+		# 	# 		self.budget_validation()
+		# 	has_deposit = any(
+		# 		frappe.db.get_value("Account", d.account, "is_deposit_work")
+		# 		for d in self.get("accounts")
+		# 	)
+
+		# 	if has_deposit:
+		# 		self.validate_deposit_work()
+		# 	else:
+		# 		self.budget_validation()
+
 		if self.workflow_state=="Draft":
-			# self.budget_validation()
-			# for d in self.get("accounts"):
-			# 	is_deposit_work = frappe.db.get_value(
-			# 		"Account", d.account, "is_deposit_work"
-			# 	)
-			# 	if is_deposit_work == 1:
-					
-			# 		self.validate_deposit_work()
-			# 	else:
-					
-			# 		self.budget_validation()
 			has_deposit = any(
 				frappe.db.get_value("Account", d.account, "is_deposit_work")
 				for d in self.get("accounts")
@@ -185,8 +196,9 @@ class JournalEntry(AccountsController):
 
 			if has_deposit:
 				self.validate_deposit_work()
-			else:
-				self.budget_validation()
+		
+				# frappe.throw(str("hi"))
+			self.budget_validation()
 		
 		
 		
@@ -196,6 +208,13 @@ class JournalEntry(AccountsController):
 
 		if not self.title:
 			self.title = self.get_title()
+
+		for row in self.accounts:
+			if row.ignore_budget_details:
+				row.budget_activity = None
+				row.budget_sub_activity = None
+				row.source_of_fund = None	
+				
 	# def before_save(self):
 	# 	# if self.workflow_state=="Draft":
 	# 	self.budget_validation()
@@ -308,6 +327,7 @@ class JournalEntry(AccountsController):
 					"budget_activity": d.budget_activity,
 					"budget_sub_activity": d.budget_sub_activity,
 					"source_of_fund": d.source_of_fund,
+					"employee_group":d.employee_group
 				}
 
 				validate_expense_against_budget(args)
@@ -1350,7 +1370,7 @@ class JournalEntry(AccountsController):
 			return
 
 		if self.user_remark:
-			r.append(_("Note: {0}").format(self.user_remark))
+			r.append(_("{0}").format(self.user_remark))
 
 		if self.cheque_no:
 			if self.cheque_date:

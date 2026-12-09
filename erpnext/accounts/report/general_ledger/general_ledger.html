@@ -100,44 +100,70 @@
             <th style="width: 18%; text-align: right">{%= __("Balance (Dr - Cr)") %}</th>
         </tr>
     </thead>
+<tbody>
+    {% for(var i=0, l=data.length; i<l; i++) { %}
 
-    <tbody>
-        {% for(var i=0, l=data.length; i<l; i++) { %}
-			{% if (
-        data[i].account == "Total" ||
-        data[i].account == "Closing (Opening + Total)" ||
-        data[i].account == "'Total'" ||
-        data[i].account == "'Closing (Opening + Total)'"
-    ) { continue; } %}
-            <tr>
-                {% if(data[i].posting_date) { %}
-                    <td>{%= frappe.datetime.str_to_user(data[i].posting_date) %}</td>
-                    <td>{%= data[i].voucher_no || "" %}</td>
+        {% if (
+            data[i].account == "Closing (Opening + Total)" ||
+            data[i].account == "'Closing (Opening + Total)'"
+        ) { continue; } %}
 
-                    <td style="text-align: right">
-                        {%= frappe.format(data[i].debit || 0, {fieldtype: "Float", precision: 2}) %}
-                    </td>
+        <tr>
+            {% if(data[i].posting_date) { %}
 
-                    <td style="text-align: right">
-                        {%= frappe.format(data[i].credit || 0, {fieldtype: "Float", precision: 2}) %}
-                    </td>
-
-                {% } else { %}
-                    <td></td>
-                    <td></td>
-                    <td><b>{%= data[i].account || "" %}</b></td>
-
-                    <td style="text-align: right">
-                        {%= frappe.format(data[i].debit || 0, {fieldtype: "Float", precision: 2}) %}
-                    </td>
-                {% } %}
+                <td>{%= frappe.datetime.str_to_user(data[i].posting_date) %}</td>
+                <td>{%= data[i].voucher_no || "" %}</td>
 
                 <td style="text-align: right">
-                    {%= frappe.format(data[i].balance || 0, {fieldtype: "Float", precision: 2}) %}
+                    {%= frappe.format(data[i].debit || 0, {
+                        fieldtype: "Float",
+                        precision: 2
+                    }) %}
                 </td>
-            </tr>
-        {% } %}
-    </tbody>
+
+                <td style="text-align: right">
+                    {%= frappe.format(data[i].credit || 0, {
+                        fieldtype: "Float",
+                        precision: 2
+                    }) %}
+                </td>
+
+            {% } else { %}
+
+                <td colspan="2" style="text-align: center"><b>{%= (data[i].account || "").replace(/'/g, "") %}</b></td>
+
+                <td style="text-align: right">
+                    <b>
+                        {%= frappe.format(data[i].debit || 0, {
+                            fieldtype: "Float",
+                            precision: 2
+                        }) %}
+                    </b>
+                </td>
+
+                <td style="text-align: right">
+                    <b>
+                        {%= frappe.format(data[i].credit || 0, {
+                            fieldtype: "Float",
+                            precision: 2
+                        }) %}
+                    </b>
+                </td>
+
+            {% } %}
+
+            <td style="text-align: right">
+                <b>
+                    {%= frappe.format(data[i].balance || 0, {
+                        fieldtype: "Float",
+                        precision: 2
+                    }) %}
+                </b>
+            </td>
+        </tr>
+
+    {% } %}
+</tbody>
 </table>
 
 <p class="text-right text-muted">

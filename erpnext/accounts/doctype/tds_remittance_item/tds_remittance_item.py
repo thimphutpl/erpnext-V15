@@ -28,9 +28,11 @@ class TDSRemittanceItem(Document):
 		party_name: DF.Data | None
 		party_type: DF.Literal["", "Customer", "Supplier", "Employee"]
 		posting_date: DF.Date | None
+		remark: DF.SmallText | None
 		tax_account: DF.Link | None
 		tds_amount: DF.Currency
 		tds_remittance: DF.Link | None
 		tpn: DF.Data | None
 	# end: auto-generated types
+
 	pass

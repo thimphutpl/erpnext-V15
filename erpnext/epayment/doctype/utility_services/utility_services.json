@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_import": 1,
- "autoname": "format:UTILITY{MM}{YYYY} - {abbr}",
+ "autoname": "format:UTILITY{MM}{YYYY} - {abbr} - {####}",
  "creation": "2021-05-20 08:54:09.492438",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -58,6 +58,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_bulk_edit": 1,
    "fieldname": "item",
    "fieldtype": "Table",
    "options": "Utility Services Item"
@@ -78,7 +79,7 @@
   }
  ],
  "links": [],
- "modified": "2026-07-08 16:24:20.815043",
+ "modified": "2026-09-14 14:39:32.724960",
  "modified_by": "Administrator",
  "module": "ePayment",
  "name": "Utility Services",

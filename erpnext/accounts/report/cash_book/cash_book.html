@@ -1,0 +1,104 @@
+<h5 class="text-center">{%= filters.company %}</h5>
+<h5 class="text-center">{%= __(report.report_name) %} for the Month: {%= moment(filters.to_date).format("MMMM") %}-{%=filters.fiscal_year%}</h5>
+
+
+<table class="table table-bordered">
+    <thead >
+        <tr>
+            <th colspan="6" class="receipt-heading">Receipts Dr.</th>
+            <th colspan="7" class="receipt-heading">Payments Cr.</th>
+            
+        </tr>
+        <tr>
+            <th class="column-heading">Date</th>
+            <th class="column-heading">V.No.</th>
+            <th class="column-heading">Particulars</th>
+            <th class="column-heading">Amount</th>
+            <th class="column-heading">Cash</th>
+            <th class="column-heading">Bank</th>
+            <th class="column-heading">Date</th>
+            <th class="column-heading">V.No.</th>
+            <th class="column-heading">Particulars</th>
+            <th class="column-heading">Cheque No</th>
+            <th class="column-heading">Amount</th>
+            <th class="column-heading">Cash</th>
+            <th class="column-heading">Bank</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for(var j=0, k=data.length; j<k; j++) { %} 
+            {% var row=data[j]; %} 
+            <tr class="data-row">
+              
+                <td>
+                    {%= frappe.datetime.str_to_user(row.receipts_posting_date).split("-")[0] %}
+                </td>
+                <td>{%= (row.receipts_voucher_no)%}</td>
+                
+               
+                <td>{%= row.receipts_particulars %}</td>
+
+                <td>{%= row.receipt_amount ? format_currency(row.receipt_amount).replace("Nu. ", "").replace("₹", "") : '' %}</td>
+                <td>{%= row.receipt_cash ? format_currency(row.receipt_cash).replace("Nu. ", "").replace("₹", "") : '' %}</td>
+                <td>{%= row.receipt_bank ? format_currency(row.receipt_bank).replace("Nu. ", "").replace("₹", "") : '' %}</td>
+                
+
+                <td >{%= frappe.datetime.str_to_user(row.payment_posting_date).split("-")[0]  %}</td>
+                <td >{%= (row.payments_voucher_no)%}</td>
+            
+                <td>{%= row.payments_particulars %}</td>
+                <td>{%=row.cheque_no%}</td>
+
+                <td >{%= row.payment_amount ? format_currency(row.payment_amount).replace("Nu. ", "").replace("₹", "") : '' %}</td>
+                <td >{%= row.payment_cash ? format_currency(row.payment_cash).replace("Nu. ", "").replace("₹", "") : '' %}</td>
+                <td >{%= row.payment_bank ? format_currency(row.payment_bank).replace("Nu. ", "").replace("₹", "") : '' %}</td>
+                
+            
+            </tr>
+        {% } %}
+    </tbody>
+</table>
+
+<style>
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        tr {
+            page-break-inside: avoid;
+        }
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    
+
+        border-collapse: collapse !important;
+        border: 1px solid #696969 !important;
+    }
+    table th,
+table td {
+    border: 1px solid #696969 !important;
+}
+.receipt-heading,
+.column-heading {
+    background-color: #ADADAD !important;
+    color: #ffffff !important;
+    font-weight: bold !important;
+    font-size: 10px !important;
+    text-align: center;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+}
+.data-row td {
+    font-size: 9px;
+    vertical-align: middle;
+}
+</style>

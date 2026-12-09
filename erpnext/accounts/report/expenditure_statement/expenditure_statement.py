@@ -1568,6 +1568,13 @@ def get_columns():
 
 		},
 		{
+			"fieldname": "annual_current",
+			"label": _("Annual Current"),
+			"fieldtype": "Float",
+				"width": 150
+
+		},
+		{
 			"fieldname": "capital",
 			"label": _("Capital"),
 			"fieldtype": "Currency",
@@ -1591,36 +1598,70 @@ def get_columns():
 				
 		
 	]
+
+
 def get_data(filters):
 	conditions = ["gle.docstatus = 1 AND gle.is_cancelled = 0"]
+
+	conditions.append("""
+		NOT EXISTS (
+			SELECT 1
+			FROM `tabAccount` parent_acc
+			WHERE parent_acc.name IN (
+				'12 - Transaction Type - RBA',
+				'8 - Miscellaneous Receipts/Payments - RBA',
+				'3 - Grants in-Kind - RBA',
+				'4 - Borrowings in-Kind - RBA',
+				'5 - Revenue Receipts/Remittances - RBA',
+				'6 - Other Recoveries/Remittances - RBA',
+				'12 - Transaction Type - RBG',
+				'3 - Grants in- Kind - RBG',
+				'4 - Borrwings in kind - RBG',
+				'5 - Revenune Receipts/Remittances - RBG',
+				'6 - Other Recoveries/Remittances - RBG',
+				'8 - Miscellanous Receipts/Payments - RBG'
+			)
+			AND acc.lft >= parent_acc.lft
+			AND acc.rgt <= parent_acc.rgt
+		)
+	""")
+	
+	# Populate values dictionary safely
 	values = {
-		"company": filters.get("company"),
 		"from_date": filters.get("from_date"),
 		"to_date": filters.get("to_date"),
-		"fiscal_year": filters.get("fiscal_year")
+		"fiscal_year": filters.get("fiscal_year"),
 	}
 
 	if filters.get("company"):
 		conditions.append("gle.company = %(company)s")
+		values["company"] = filters.get("company")
 
-	if filters.get("from_date"):
-		conditions.append("gle.posting_date >= %(from_date)s")
+	# if filters.get("from_date") and filters.get("to_date"):
+	# 	conditions.append(
+	# 		"gle.posting_date BETWEEN %(from_date)s AND %(to_date)s"
+	# 	)
 
-	if filters.get("to_date"):
-		conditions.append("gle.posting_date <= %(to_date)s")
+	if filters.get("account"):
+		conditions.append("gle.account = %(account)s")
+		values["account"] = filters.get("account")
 
 	if filters.get("cost_center"):
 		conditions.append("gle.cost_center = %(cost_center)s")
-		values["cost_center"] = filters["cost_center"]
+		values["cost_center"] = filters.get("cost_center")
+
+	if filters.get("budget_activity"):
+		conditions.append("gle.budget_activity = %(budget_activity)s")
+		values["budget_activity"] = filters.get("budget_activity")
+
+	if filters.get("budget_sub_activity"):
+		conditions.append("gle.budget_sub_activity = %(budget_sub_activity)s")
+		values["budget_sub_activity"] = filters.get("budget_sub_activity")
+
 	if filters.get("fiscal_year"):
 		conditions.append("gle.fiscal_year = %(fiscal_year)s")
-		values["fiscal_year"] = filters["fiscal_year"]
 
 	where_clause = " AND ".join(conditions)
-	
-	# data = []
-
-	# if filters.get("company") == "Royal Bhutan Army":
 
 	data = frappe.db.sql(
 		f"""
@@ -1628,21 +1669,16 @@ def get_data(filters):
 			gle.company AS company,
 			gle.fiscal_year AS fiscal_year,
 			gle.cost_center AS sp,
-
 			cc.cost_center_name AS cost_center_name,
-			cc.cost_center_number AS cost_center_number,
-
+			COALESCE(cc.cost_center_number, cc.name) AS cost_center_number,
 			ba.activity_code AS ac,
 			ba.activity_name AS ac_name,
-
 			bsa.name AS sub_activity_code,
 			bsa.sub_activity_code AS sac,
 			bsa.sub_activity_name AS sub_activity_name,
-
 			gle.source_of_fund AS source_of_fund,
 			sof.fic AS fic,
 			sof.source_of_fund AS fic_name,
-
 			acc.account_number AS obc,
 			gle.account AS names,
 
@@ -1660,19 +1696,24 @@ def get_data(filters):
 					AND ba_check.source_of_fund = gle.source_of_fund
 			), 0) AS budget_amount,
 
-			SUM(
-				CASE
-					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-						AND acc.parent_account IN ('10 a - Current - RBA','10 a - Current - RBG')
-					THEN gle.debit - gle.credit
-					ELSE 0
-				END
-			) AS monthly_amount,
+	
 
 			SUM(
 				CASE
 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-						AND acc.parent_account IN ('7 - Personal Advances - RBA','7 - Personal Advances - RBG')
+						AND acc.parent_account IN ('10 a - Current - RBA','10 a - Current - RBG','10 b - Capital - RBA','10 b - Capital - RBG')
+					THEN gle.debit - gle.credit
+					ELSE 0
+				END
+			) AS monthly_amount,
+			SUM(
+				CASE
+					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
+						AND gle.is_opening = 'No'
+						AND acc.parent_account IN (
+							'7 - Personal Advances - RBA',
+							'7 - Personal Advances - RBG'
+						)
 					THEN gle.debit - gle.credit
 					ELSE 0
 				END
@@ -1681,18 +1722,20 @@ def get_data(filters):
 			SUM(
 				CASE
 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-						AND acc.parent_account IN ('9 c - PW Advances - RBA','9 c - PW Advances - RBG')
+						AND gle.is_opening = 'No'
+						AND acc.parent_account IN (
+							'9 c - PW Advances - RBA',
+							'9 c - PW Advances - RBG'
+						)
 					THEN gle.debit - gle.credit
 					ELSE 0
 				END
-			) AS monthly_suspense,
-
-			/* ANNUAL PROGRESSIVE */
+			) AS  monthly_suspense,
 
 			SUM(
 				CASE
-					WHEN gle.posting_date BETWEEN fy.year_start_date AND %(to_date)s
-						AND acc.parent_account IN ('10 a - Current - RBA','10 a - Current - RBG')
+					WHEN  gle.posting_date <= %(to_date)s
+						AND acc.parent_account IN ('10 a - Current - RBA','10 a - Current - RBG','10 b - Capital - RBA','10 b - Capital - RBG')
 					THEN gle.debit - gle.credit
 					ELSE 0
 				END
@@ -1700,17 +1743,22 @@ def get_data(filters):
 
 			SUM(
 				CASE
-					WHEN gle.posting_date BETWEEN fy.year_start_date AND %(to_date)s
+					WHEN  gle.posting_date <= %(to_date)s
+						AND gle.is_opening = 'No'
 						AND acc.parent_account IN ('7 - Personal Advances - RBA','7 - Personal Advances - RBG')
-					THEN gle.debit - gle.credit
+					THEN gle.debit-gle.credit
 					ELSE 0
 				END
 			) AS annual_personal_advance,
 
 			SUM(
 				CASE
-					WHEN gle.posting_date BETWEEN fy.year_start_date AND %(to_date)s
-						AND acc.parent_account IN ('9 c - PW Advances - RBA','9 c - PW Advances - RBG')
+					WHEN gle.posting_date <=  %(to_date)s
+						AND gle.is_opening = 'No'
+						AND acc.parent_account IN (
+							'9 c - PW Advances - RBA',
+							'9 c - PW Advances - RBG'
+						)
 					THEN gle.debit - gle.credit
 					ELSE 0
 				END
@@ -1727,12 +1775,30 @@ def get_data(filters):
 
 			SUM(
 				CASE
+					WHEN gle.posting_date <=%(to_date)s
+						AND acc.parent_account IN ('10 a - Current - RBA','10 a - Current - RBG')
+					THEN gle.debit - gle.credit
+					ELSE 0
+				END
+			) AS annual_current,
+
+
+			SUM(
+				CASE
 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
 						AND acc.parent_account IN ('10 b - Capital - RBA','10 b - Capital - RBG')
 					THEN gle.debit - gle.credit
 					ELSE 0
 				END
 			) AS capital,
+			SUM(
+				CASE
+					WHEN gle.posting_date <= %(to_date)s
+						AND acc.parent_account IN ('10 b - Capital - RBA','10 b - Capital - RBG')
+					THEN gle.debit - gle.credit
+					ELSE 0
+				END
+			) AS annual_capital,
 
 			SUM(
 				CASE
@@ -1754,7 +1820,7 @@ def get_data(filters):
 
 		FROM `tabGL Entry` gle
 
-		INNER JOIN `tabAccount` acc
+		Left JOIN `tabAccount` acc
 			ON acc.name = gle.account
 
 		INNER JOIN `tabCost Center` cc
@@ -1772,253 +1838,39 @@ def get_data(filters):
 		INNER JOIN `tabFiscal Year` fy
 			ON fy.name = %(fiscal_year)s
 
-		LEFT JOIN `tabBudget` bud
-			ON bud.company = gle.company
-			AND bud.fiscal_year = gle.fiscal_year
-			AND bud.docstatus = 1
-
-		LEFT JOIN `tabBudget Account` ba_acc
-			ON ba_acc.parent = bud.name
-			AND ba_acc.account = gle.account
-			AND ba_acc.budget_activity = gle.budget_activity
-			AND ba_acc.budget_sub_activity = gle.budget_sub_activity
-			AND ba_acc.source_of_fund = gle.source_of_fund
-
 		WHERE {where_clause}
-
-		AND (
-			EXISTS (
-				SELECT 1
-				FROM `tabBudget` bud_check
-				INNER JOIN `tabBudget Account` ba_check
-					ON ba_check.parent = bud_check.name
-				WHERE bud_check.company = gle.company
-					AND bud_check.fiscal_year = gle.fiscal_year
-					AND bud_check.docstatus = 1
-					AND ba_check.account = gle.account
-					AND ba_check.budget_activity = gle.budget_activity
-					AND ba_check.budget_sub_activity = gle.budget_sub_activity
-					AND ba_check.source_of_fund = gle.source_of_fund
-			)
-			OR acc.parent_account IN (
-				'7 - Personal Advances - RBA',
-				'9 c - PW Advances - RBA',
-				'7 - Personal Advances - RBG',
-				'9 c - P.W Advances - RBG'
-			)
-		)
 
 		GROUP BY
 			gle.cost_center,
 			gle.budget_activity,
 			gle.budget_sub_activity,
 			gle.source_of_fund,
-			gle.account
-
-
+			gle.account,
+			gle.company,
+			gle.fiscal_year,
+			cc.cost_center_name,
+			cc.cost_center_number,
+			ba.activity_code,
+			ba.activity_name,
+			bsa.name,
+			bsa.sub_activity_code,
+			bsa.sub_activity_name,
+			sof.fic,
+			sof.source_of_fund,
+			acc.account_number
+		HAVING
+			monthly_amount != 0
+			OR annual_amount != 0
+			OR monthly_personal_advance != 0
+			OR annual_personal_advance != 0
+			OR monthly_suspense != 0
+			OR annual_suspense != 0
 		""",
 		values,
 		as_dict=True,
 	)
-	# elif filters.get("company")!="Royal Body Guard":
-	#    	data = frappe.db.sql(
-	# 		f"""
-	# 		SELECT
-	# 			gle.company AS company,
-	# 			gle.fiscal_year AS fiscal_year,
-	# 			gle.cost_center AS sp,
 
-	# 			cc.cost_center_name AS cost_center_name,
-	# 			cc.cost_center_number AS cost_center_number,
-
-	# 			ba.activity_code AS ac,
-	# 			ba.activity_name AS ac_name,
-
-	# 			bsa.name AS sub_activity_code,
-	# 			bsa.sub_activity_code AS sac,
-	# 			bsa.sub_activity_name AS sub_activity_name,
-
-	# 			gle.source_of_fund AS source_of_fund,
-	# 			sof.fic AS fic,
-	# 			sof.source_of_fund AS fic_name,
-
-	# 			acc.account_number AS obc,
-	# 			gle.account AS names,
-
-	# 			COALESCE((
-	# 				SELECT MAX(ba_check.budget_amount)
-	# 				FROM `tabBudget` bud_check
-	# 				INNER JOIN `tabBudget Account` ba_check
-	# 					ON ba_check.parent = bud_check.name
-	# 				WHERE bud_check.company = gle.company
-	# 					AND bud_check.fiscal_year = gle.fiscal_year
-	# 					AND bud_check.docstatus = 1
-	# 					AND ba_check.account = gle.account
-	# 					AND ba_check.budget_activity = gle.budget_activity
-	# 					AND ba_check.budget_sub_activity = gle.budget_sub_activity
-	# 					AND ba_check.source_of_fund = gle.source_of_fund
-	# 			), 0) AS budget_amount,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '10 a - Current - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS monthly_amount,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '7 - Personal Advances - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS monthly_personal_advance,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '9 c - PW Advances - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS monthly_suspense,
-
-	# 			/* ANNUAL PROGRESSIVE */
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN fy.year_start_date AND %(to_date)s
-	# 						AND acc.parent_account = '10 a - Current - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS annual_amount,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN fy.year_start_date AND %(to_date)s
-	# 						AND acc.parent_account = '7 - Personal Advances - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS annual_personal_advance,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN fy.year_start_date AND %(to_date)s
-	# 						AND acc.parent_account = '9 c - PW Advances - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS annual_suspense,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '10 a - Current - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS current,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '10 b - Capital - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS capital,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '10 c - Lending - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS lending,
-
-	# 			SUM(
-	# 				CASE
-	# 					WHEN gle.posting_date BETWEEN %(from_date)s AND %(to_date)s
-	# 						AND acc.parent_account = '10 d - Repayment - RBG'
-	# 					THEN gle.debit - gle.credit
-	# 					ELSE 0
-	# 				END
-	# 			) AS repayment
-
-	# 		FROM `tabGL Entry` gle
-
-	# 		INNER JOIN `tabAccount` acc
-	# 			ON acc.name = gle.account
-
-	# 		INNER JOIN `tabCost Center` cc
-	# 			ON cc.name = gle.cost_center
-
-	# 		INNER JOIN `tabBudget Activity` ba
-	# 			ON ba.name = gle.budget_activity
-
-	# 		INNER JOIN `tabBudget Sub Activity` bsa
-	# 			ON bsa.name = gle.budget_sub_activity
-
-	# 		INNER JOIN `tabSource of Fund` sof
-	# 			ON sof.name = gle.source_of_fund
-
-	# 		INNER JOIN `tabFiscal Year` fy
-	# 			ON fy.name = %(fiscal_year)s
-
-	# 		LEFT JOIN `tabBudget` bud
-	# 			ON bud.company = gle.company
-	# 			AND bud.fiscal_year = gle.fiscal_year
-	# 			AND bud.docstatus = 1
-
-	# 		LEFT JOIN `tabBudget Account` ba_acc
-	# 			ON ba_acc.parent = bud.name
-	# 			AND ba_acc.account = gle.account
-	# 			AND ba_acc.budget_activity = gle.budget_activity
-	# 			AND ba_acc.budget_sub_activity = gle.budget_sub_activity
-	# 			AND ba_acc.source_of_fund = gle.source_of_fund
-
-	# 		WHERE {where_clause}
-
-	# 		AND (
-	# 			EXISTS (
-	# 				SELECT 1
-	# 				FROM `tabBudget` bud_check
-	# 				INNER JOIN `tabBudget Account` ba_check
-	# 					ON ba_check.parent = bud_check.name
-	# 				WHERE bud_check.company = gle.company
-	# 					AND bud_check.fiscal_year = gle.fiscal_year
-	# 					AND bud_check.docstatus = 1
-	# 					AND ba_check.account = gle.account
-	# 					AND ba_check.budget_activity = gle.budget_activity
-	# 					AND ba_check.budget_sub_activity = gle.budget_sub_activity
-	# 					AND ba_check.source_of_fund = gle.source_of_fund
-	# 			)
-	# 			OR acc.parent_account IN (
-	# 				'7 - Personal Advances - RBG',
-	# 				'9 c - PW Advances - RBG'
-	# 			)
-	# 		)
-
-	# 		GROUP BY
-	# 			gle.cost_center,
-	# 			gle.budget_activity,
-	# 			gle.budget_sub_activity,
-	# 			gle.source_of_fund,
-	# 			gle.account
-
-	
-	# 		""",
-	# 		values,
-	# 		as_dict=True,)
-
-
-	return data
+	return data	
 
 # def get_data(filters):
 #     # Get monthly data

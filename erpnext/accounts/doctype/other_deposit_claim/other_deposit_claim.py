@@ -39,6 +39,11 @@ class OtherDepositClaim(Document):
 	
 
 	def calculate_total_amount(self):
+		for d in self.other_deposite_details:
+			if flt(d.amount_claim) <= 0:
+				frappe.throw(
+					_("Amount Claim must be greater than 0 in row {0}.").format(d.idx)
+				)
 		self.total_amount = sum([d.amount_claim for d in self.other_deposite_details])
 	def on_submit(self):
 		self.post_journal_entry()
@@ -67,6 +72,10 @@ class OtherDepositClaim(Document):
 
 	def validate_claim_amount(self):
 		for item in self.other_deposite_details:
+			if flt(item.amount_claim) <= 0:
+				frappe.throw(
+					_("Amount Claim must be greater than 0 in row {0}.").format(item.idx)
+				)
 			if not item.reference:
 				continue
 

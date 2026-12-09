@@ -33,6 +33,7 @@ class JournalEntryAccount(Document):
 		credit_in_account_currency: DF.Currency
 		debit: DF.Currency
 		debit_in_account_currency: DF.Currency
+		employee_group: DF.Link | None
 		exchange_rate: DF.Float
 		ignore_budget_details: DF.Check
 		is_advance: DF.Literal["No", "Yes"]

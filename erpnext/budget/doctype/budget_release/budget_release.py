@@ -219,8 +219,8 @@ class BudgetRelease(Document):
             je = frappe.new_doc("Journal Entry")
             je.flags.ignore_permissions = 1
             je.title = self.name
-            je.voucher_type = "Bank Entry"
-            je.naming_series = "Bank Payment Voucher"
+            je.voucher_type = "Other Voucher"
+            je.naming_series = "Other Voucher"
             je.remark = "Payment against: " + self.name
             je.posting_date = self.posting_date
             je.branch = self.branch
@@ -1120,13 +1120,13 @@ def get_permission_query_conditions(user=None):
 
     if "Accounts Manager" in roles:
         return """
-            `tabBudget Proposal`.workflow_state IN('Waiting Accounts Verification','Approved','Rejected')
+            `tabBudget Release`.workflow_state IN('Waiting Accounts Verification','Approved','Rejected')
         """
     if "Budget Approver" in roles:
         return """
             `tabBudget Release`.workflow_state IN('Waiting for MOF Finance Approval','Approved','Rejected')
         """
-    if "Budget Manager" in roles:
+    if "Approver" in roles:
         return """
             `tabBudget Release`.workflow_state IN('Waiting for MOF Finance Approval','Approved','Rejected')	
         """

@@ -661,6 +661,19 @@ frappe.ui.form.on("Journal Entry Account", {
         }
     },
 
+    ignore_budget_details: function(frm, cdt, cdn) {
+        let row = locals[cdt][cdn];
+
+        if (row.ignore_budget_details) {
+            // Clear the fields if they have values
+            if (row.budget_activity || row.budget_sub_activity || row.source_of_fund) {
+                frappe.model.set_value(cdt, cdn, 'budget_activity', '');
+                frappe.model.set_value(cdt, cdn, 'budget_sub_activity', '');
+                frappe.model.set_value(cdt, cdn, 'source_of_fund', '');
+            }
+        }
+    },
+
     cost_center: function (frm, dt, dn) {
         // Don't reset for Gain/Loss type journals, as it will make Debit and Credit values '0'
         if (frm.doc.voucher_type != "Exchange Gain Or Loss") {

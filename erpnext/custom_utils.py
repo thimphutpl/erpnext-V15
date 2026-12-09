@@ -563,3 +563,11 @@ def has_record_permission(doc, user):
 	else:
 		return False 
 
+
+def check_ricb_deductions():
+    ss = frappe.db.sql("""select ss.name, sd.amount
+            FROM `tabSalary Structure` AS ss INNER JOIN `tabSalary Detail` AS sd ON sd.parent = ss.name WHERE ss.company = 'Royal Bhutan Army' AND sd.financial_scheme="SSS";
+        """, as_dict=True)
+    for i in ss:
+        print(str(i.name) + ", " + str(i.amount))
+    

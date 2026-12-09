@@ -55,6 +55,7 @@
    "fieldtype": "Section Break"
   },
   {
+   "allow_bulk_edit": 1,
    "fieldname": "mobilisation_entry",
    "fieldtype": "Table",
    "label": "Advance Entry",
@@ -118,9 +119,9 @@
   {
    "fieldname": "fiscal_year",
    "fieldtype": "Link",
+   "ignore_user_permissions": 1,
    "label": "Fiscal Year",
-   "options": "Fiscal Year",
-   "read_only": 1
+   "options": "Fiscal Year"
   },
   {
    "fieldname": "company",
@@ -132,7 +133,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-05 19:54:24.691817",
+ "modified": "2026-12-01 16:46:43.714371",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Advance Entry",

@@ -1,5 +1,5 @@
 {
- "add_total_row": 0,
+ "add_total_row": 1,
  "columns": [],
  "creation": "2026-07-21 10:34:42.840543",
  "disabled": 0,
@@ -10,7 +10,7 @@
  "is_standard": "Yes",
  "letter_head": "RBA",
  "letterhead": null,
- "modified": "2026-11-23 19:40:17.338566",
+ "modified": "2026-12-03 11:32:30.830440",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Outstanding Advances",

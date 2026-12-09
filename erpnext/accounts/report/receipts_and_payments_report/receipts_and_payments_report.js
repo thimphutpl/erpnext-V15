@@ -8,7 +8,10 @@ frappe.query_reports["Receipts and Payments Report"] = {
 			"fieldtype": "Link",
 			"options": "Company",
 			"default": frappe.defaults.get_user_default("Company"),
-			"reqd": 1
+			"reqd": 1,
+			"on_change": function (query_report) {
+                set_program_code(query_report);
+            }
 		},
 		{
 			"fieldname": "fiscal_year",
@@ -107,11 +110,66 @@ frappe.query_reports["Receipts and Payments Report"] = {
 
 		return value;
 	},
+	
 
 	"tree": true,
 	"name_field": "account",
 	"parent_field": "parent_account",
-	"initial_depth": 3
+	"initial_depth": 3,
+
+	"onload": function (query_report) {
+       
+        frappe.after_ajax(() => {
+
+            let company = query_report.get_filter_value("company");
+
+            if (company) {
+                set_program_code(query_report);
+            }
+
+        });
+    }
+
+	
 };
 
 // });
+
+
+function set_program_code(report) {
+
+    let company = report.get_filter_value("company");
+
+    if (!company) {
+        report.program_code = "";
+        report.program_name = "";
+
+        frappe.query_report.refresh();
+        return;
+    }
+
+    frappe.db.get_value(
+        "Company",
+        company,
+        [
+            "program_code",
+            "program_name"
+        ]
+    ).then(r => {
+
+        if (r.message) {
+
+            report.program_code = r.message.program_code || "";
+            report.program_name = r.message.program_name || "";
+
+        } else {
+
+            report.program_code = "";
+            report.program_name = "";
+
+        }
+
+        frappe.query_report.refresh();
+
+    });
+}

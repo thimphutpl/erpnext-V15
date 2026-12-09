@@ -68,7 +68,7 @@ class TDSRemittance(AccountsController):
 			return total_tds_amount, total_bill_amount
 		cond = self.get_condition()
 
-		entries = get_tds_invoices(self.tax_withholding_category, self.from_date, self.to_date, \
+		entries = get_tds_invoices(self.company, self.tax_withholding_category, self.from_date, self.to_date, \
 			self.name, filter_existing=True, cond= cond, cost_center=self.cost_center)
 		
 		if not entries:
@@ -204,7 +204,7 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 		{accounts_cond}
 		and t.docstatus = 1
 		and t.cost_center = '{cost_center}'
-        and t.company = '{company}'
+		and t.company = '{company}'
 		{existing_cond}
 		{party_cond}
 		{cond}""".format(company=company,accounts_cond = accounts_cond, cond = cond, existing_cond = existing_cond,\
@@ -265,21 +265,22 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 		{accounts_cond}
 		and t.docstatus = 1 and t.apply_tds = 1 
 		and t1.cost_center = '{cost_center}'
+		and t.tax_withholding_category = '{tax_withholding_category}'
 		and t.company = '{company}'
 		{existing_cond}
 		{party_cond}
-		{cond}""".format(company=company,accounts_cond = accounts_cond, cond = cond, existing_cond = existing_cond,\
+		{cond}""".format(company=company,tax_withholding_category=tax_withholding_category,accounts_cond = accounts_cond, cond = cond, existing_cond = existing_cond,\
 			party_cond = party_cond, from_date=from_date, to_date=to_date, cost_center=cost_center), as_dict=True)
 	# Advance Settlement
 
 	# Advance Settlement
-
+	# frappe.throw(str(je_entries))
 	as_entries = frappe.db.sql("""
 		select
 			t.posting_date,
 			t.name as invoice_no,
 			'Advance Settlement' as invoice_type,
-            t.party_type AS party_type,
+			t.party_type AS party_type,
 			t.customer as party,
 
 			(
@@ -287,7 +288,7 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 				from `tabSupplier`
 				where name = t.customer
 			) as tpn,
-            CASE
+			CASE
 				WHEN t.party_type = 'Supplier' THEN (
 					SELECT supplier_name
 					FROM `tabSupplier`
@@ -320,11 +321,11 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 
 			t1.invoice_no as bill_no,
 			t1.invoice_date as bill_date,
-            case
-                when tre.tds_receipt_update is not null
-                    then 'Paid'
-                else 'Unpaid'
-            end as remittance_status
+			case
+				when tre.tds_receipt_update is not null
+					then 'Paid'
+				else 'Unpaid'
+			end as remittance_status
 			
 			
 
@@ -345,6 +346,7 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 		and t.apply_tds = 1
 
 		and ifnull(t.tds_amount, 0) > 0
+		and t.tds = '{tax_withholding_category}'
 
 		and t.cost_center = '{cost_center}'
 		and t.company = '{company}'
@@ -352,21 +354,27 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 		{existing_cond}
 
 		{cond}
+		GROUP BY
+			t.posting_date,
+			t.name,
+			t.party_type,
+			t.customer
 	
 
 	""".format(
 		company=company,
+		tax_withholding_category=tax_withholding_category,
+
 		existing_cond=existing_cond,
 		cond=cond,
 		from_date=from_date,
 		to_date=to_date,
 		cost_center=cost_center
 	), as_dict=True)
-	    # GROUP BY
-        #         t.posting_date,
-        #         t.name,
-        #         t.party_type,
-        #         t.customer
+# 	frappe.throw(
+#     frappe.as_json(as_entries, indent=2)
+# )
+		
 
 	# frappe.throw("as_entries:"+str(as_entries))
 	# Transporter Invoice
@@ -431,13 +439,13 @@ def get_tds_invoices(company,tax_withholding_category, from_date, to_date, name,
 	entries = pi_entries + pe_entries + je_entries + as_entries
 	# entries = sorted(entries, key=lambda d: (d['posting_date'], d['invoice_no']))
 	entries = sorted(
-    entries,
-        key=lambda d: (
-            d.get("posting_date") is None,
-            d.get("posting_date"),
-            d.get("invoice_no") or "",
-        )
-    )
+	entries,
+		key=lambda d: (
+			d.get("posting_date") is None,
+			d.get("posting_date"),
+			d.get("invoice_no") or "",
+		)
+	)
 	return entries
 
 @frappe.whitelist()

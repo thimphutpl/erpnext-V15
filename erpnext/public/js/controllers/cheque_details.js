@@ -2,7 +2,7 @@ frappe.ui.form.on(cur_frm.doctype, "onload", function(frm){
 	cur_frm.set_query("cheque_lot", function(){
 		return {
 			"filters": [
-				["status", "!=", "Used"],
+				// ["status", "!=", "Used"],
 				["docstatus", "=", "1"],
                 ["company", "=", frm.doc.company]
 			]

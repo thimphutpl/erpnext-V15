@@ -73,6 +73,7 @@
   "reports_tab",
   "remarks_section",
   "general_ledger_remarks_length",
+  "ignore_is_opening_check_for_reporting",
   "column_break_lvjk",
   "receivable_payable_remarks_length",
   "intra_company_account"
@@ -488,6 +489,12 @@
    "fieldtype": "Link",
    "label": "Advance to Suppliers Account",
    "options": "Account"
+  },
+  {
+   "default": "0",
+   "fieldname": "ignore_is_opening_check_for_reporting",
+   "fieldtype": "Check",
+   "label": " Ignore Is Opening check for reporting"
   }
  ],
  "icon": "icon-cog",
@@ -495,7 +502,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2024-12-03 23:29:43.312156",
+ "modified": "2026-12-01 14:45:56.958217",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",

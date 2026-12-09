@@ -301,11 +301,18 @@ def get_conditions(filters):
 	if not filters.get("show_cancelled_entries"):
 		conditions.append("is_cancelled = 0")
 
+	# from frappe.desk.reportview import build_match_conditions
+
+	# match_conditions = build_match_conditions("GL Entry")
+
+	# if match_conditions:
+	# 	conditions.append(match_conditions)
+
 	from frappe.desk.reportview import build_match_conditions
 
 	match_conditions = build_match_conditions("GL Entry")
-
 	if match_conditions:
+		match_conditions = match_conditions.replace("`tabGL Entry`.", "gle.")
 		conditions.append(match_conditions)
 
 	accounting_dimensions = get_accounting_dimensions(as_list=False)

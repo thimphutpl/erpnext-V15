@@ -52,7 +52,7 @@ class UtilityBill(Document):
 			self.payment_status="Pending"
 			
 	def before_submit(self):
-		self.utility_payment()
+		# self.utility_payment()
 		self.update_status()
 		# if self.payment_status=="Payment Successful":
 		#     self.make_direct_payment()
@@ -76,6 +76,15 @@ class UtilityBill(Document):
 
 	def on_submit(self):
 		self.db_set("workflow_state", self.payment_status)
+
+		# Kick off payment in the background, return immediately
+		frappe.enqueue(
+			method="erpnext.epayment.doctype.utility_bill.utility_bill.process_utility_payment",
+			queue="long",
+			timeout=3600,
+			docname=self.name,
+			user=frappe.session.user,
+		)
 	
 	def on_cancel(self):
 		if self.workflow_state=="Partial Payment" or self.workflow_state=="Payment Successful":
@@ -494,3 +503,100 @@ def _publish_progress(docname, doctype, done, total, current, user):
         },
         user=user,
     )
+
+def process_utility_payment(docname, user=None):
+    user = user or frappe.session.user
+    doc = frappe.get_doc("Utility Bill", docname)
+    total = len([d for d in doc.item if d.outstanding_amount > 0 and not d.payment_status_code])
+    done = 0
+
+    for d in doc.item:
+        if not (d.outstanding_amount > 0 and not d.payment_status_code):
+            continue
+        try:
+            _pay_one_item(doc, d)
+        except Exception as e:
+            frappe.log_error(
+                title="Utility Bill Payment Error",
+                message=f"{docname} / {d.name}: {e}",
+            )
+            d.payment_status = "Failed"
+            d.payment_response_msg = str(e)
+        done += 1
+        frappe.publish_realtime(
+            event="utility_payment_progress",
+            message={"docname": docname, "done": done, "total": total,
+                     "percent": int(done / total * 100) if total else 0},
+            user=user,
+        )
+
+    doc.update_status()
+    doc.db_set("payment_status", doc.payment_status)
+    doc.db_set("workflow_state", doc.payment_status)
+    frappe.publish_realtime(
+        event="utility_payment_completed",
+        message={"docname": docname, "status": doc.payment_status},
+        user=user,
+    )
+
+def _pay_one_item(doc, d):
+    api_name, service_id, service_type, consumer_field = frappe.db.get_value(
+        "Utility Service Type", d.utility_service_type,
+        ["payment_api", "service_id", "service_type", "unique_key_field"],
+    )
+    api_details = frappe.get_doc("API Detail", api_name)
+    api_param = _build_payment_params(doc, d, api_details, service_id, service_type)
+    if consumer_field == "landlnenumber":
+        consumer_field = "landlinenumber"
+    api_param[consumer_field] = str(d.consumer_code)
+
+    d.request = json.dumps(api_param)
+    headers = {"accept": "application/json", "Content-Type": "application/json"}
+
+    response = requests.request(
+        "POST", api_details.api_link, headers=headers,
+        json=api_param, timeout=(10, 60),   # (connect, read) — CRITICAL
+    )
+    response.raise_for_status()
+    details = response.json()
+    d.response = json.dumps(details)
+    d.payment_status_code = details.get("statusCode")
+
+    if details.get("statusCode") == "00":
+        d.payment_response_msg = details.get("ResultMessage", "")
+        d.payment_journal_no = details.get("jrnlno")
+        d.payment_status = "Success"
+    else:
+        d.payment_response_msg = details.get("ErrorMessage", "Unknown error")
+        d.payment_status = "Failed"
+
+    d.db_update()  # persist child row even if a later row fails		
+
+def _build_payment_params(doc, d, api_details, service_id, service_type):
+    api_param = {}
+
+    # keep the exact decimal handling the working version used
+    os = str(d.outstanding_amount)
+    if os.count("."):
+        os_nu = os.split(".", 1)[0]
+        os_ch = os.split(".", 1)[1]
+        os_ch = os_ch if len(os_ch) > 1 else str(os_ch) + "0"
+        actual_os = str(os_nu) + "." + str(os_ch)
+    else:
+        actual_os = str(os)
+
+    for a in api_details.item:
+        if a.pre_defined_value:
+            api_param[a.param] = str(a.defined_value)
+        elif a.param == "serviceid":
+            api_param[a.param] = str(service_id)
+        elif a.param == "servicetype":
+            api_param[a.param] = str(service_type)
+        elif a.param == "FrmAcctNum":
+            api_param[a.param] = str(doc.bank_account)
+        elif a.param == "Amt":
+            api_param[a.param] = str(actual_os)
+        elif a.param == "pi":
+            api_param[a.param] = d.pi_number
+
+    return api_param	

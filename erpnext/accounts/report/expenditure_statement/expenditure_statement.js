@@ -19,41 +19,41 @@ frappe.query_reports["Expenditure Statement"] = {
             default: frappe.defaults.get_user_default("fiscal_year"),
             reqd: 1,
 
-            on_change: function () {
-                var fiscal_year =
-                    frappe.query_report.get_filter_value("fiscal_year");
+            // on_change: function () {
+            //     var fiscal_year =
+            //         frappe.query_report.get_filter_value("fiscal_year");
 
-                if (!fiscal_year) {
-                    return;
-                }
+            //     if (!fiscal_year) {
+            //         return;
+            //     }
 
-                frappe.call({
-                    method: "frappe.client.get_value",
-                    args: {
-                        doctype: "Fiscal Year",
-                        filters: {
-                            name: fiscal_year
-                        },
-                        fieldname: [
-                            "year_start_date",
-                            "year_end_date"
-                        ]
-                    },
-                    callback: function (r) {
-                        if (r.message) {
-                            frappe.query_report.set_filter_value(
-                                "from_date",
-                                r.message.year_start_date
-                            );
+            //     frappe.call({
+            //         method: "frappe.client.get_value",
+            //         args: {
+            //             doctype: "Fiscal Year",
+            //             filters: {
+            //                 name: fiscal_year
+            //             },
+            //             fieldname: [
+            //                 "year_start_date",
+            //                 "year_end_date"
+            //             ]
+            //         },
+            //         callback: function (r) {
+            //             if (r.message) {
+            //                 frappe.query_report.set_filter_value(
+            //                     "from_date",
+            //                     r.message.year_start_date
+            //                 );
 
-                            frappe.query_report.set_filter_value(
-                                "to_date",
-                                r.message.year_end_date
-                            );
-                        }
-                    }
-                });
-            }
+            //                 frappe.query_report.set_filter_value(
+            //                     "to_date",
+            //                     r.message.year_end_date
+            //                 );
+            //             }
+            //         }
+            //     });
+            // }
         },
         {
             fieldname: "from_date",
@@ -68,6 +68,12 @@ frappe.query_reports["Expenditure Statement"] = {
             fieldtype: "Date",
             reqd: 1,
             "default": frappe.datetime.month_end()
+        },
+        {
+            fieldname: "account",
+            label: __("Account"),
+            fieldtype: "Link",
+            options: "Account",
         },
         {
             fieldname: "cost_center",
@@ -86,6 +92,18 @@ frappe.query_reports["Expenditure Statement"] = {
                     }
                 };
             }
+        },
+        {
+            fieldname: "budget_activity",
+            label: __("Budget Activity"),
+            fieldtype: "Link",
+            options: "Budget Activity",
+        },
+        {
+            fieldname: "budget_sub_activity",
+            label: __("Budget Sub Activity"),
+            fieldtype: "Link",
+            options: "Budget Sub Activity",
         }
     ],
 
@@ -160,5 +178,56 @@ frappe.query_reports["Expenditure Statement"] = {
             column,
             data
         );
+    },
+
+    "onload": function (query_report) {
+       
+        frappe.after_ajax(() => {
+
+            let company = query_report.get_filter_value("company");
+
+            if (company) {
+                set_program_code(query_report);
+            }
+
+        });
     }
 };
+
+function set_program_code(report) {
+
+    let company = report.get_filter_value("company");
+
+    if (!company) {
+        report.program_code = "";
+        report.program_name = "";
+
+        frappe.query_report.refresh();
+        return;
+    }
+
+    frappe.db.get_value(
+        "Company",
+        company,
+        [
+            "program_code",
+            "program_name"
+        ]
+    ).then(r => {
+
+        if (r.message) {
+
+            report.program_code = r.message.program_code || "";
+            report.program_name = r.message.program_name || "";
+
+        } else {
+
+            report.program_code = "";
+            report.program_name = "";
+
+        }
+
+        frappe.query_report.refresh();
+
+    });
+}
