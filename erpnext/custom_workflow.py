@@ -494,8 +494,9 @@ class CustomWorkflow:
 			
 
 		elif self.new_state.lower() == ("Rejected".lower()):
-			if frappe.session.user != self.doc.leave_approver:
-				frappe.throw(f"Only {self.doc.leave_approver} can Reject this Leave Application.")
+			if self.new_state.lower()!= self.old_state.lower():
+				if frappe.session.user != self.doc.leave_approver:
+					frappe.throw(f"Only {self.doc.leave_approver} can Reject this Leave Application.")
 		else:
 			frappe.throw(_("Invalid Workflow State {}").format(self.doc.workflow_state))
 	# added one
