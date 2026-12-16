@@ -78,7 +78,9 @@ class VehicleLogbook(Document):
 
 	def validate(self):
 		# check_future_date(self.to_date)
+		
 		self.validate_date()
+		self.validate_existing_draft()
 		self.set_data()
 		self.check_dates()
 		self.check_double_vl()
@@ -266,6 +268,34 @@ class VehicleLogbook(Document):
 			for b in self.vlogs:
 				if a.date == b.date and a.idx != b.idx:
 					frappe.throw("Duplicate Dates in Vehicle Logs in row " + str(a.idx) + " and " + str(b.idx))
+
+
+	#to validate the existing draft. added by Kinzang N, CDCL
+	def validate_existing_draft(self):
+		if not self.equipment:
+			return
+		
+		existing_draft = frappe.db.exists(
+			"Vehicle Logbook",
+			{
+				"equipment": self.equipment,
+				"docstatus": 0,
+				"name": ["!=", self.name or ""]
+			}
+		)
+		
+		if existing_draft:
+			frappe.throw(
+				"Cannot create a new Vehicle Logbook for Equipment {} untill you submit draft Vehicle Logbook.  "
+				"Draft Vehicle Logbook transaction is {} already exists. "
+				"Please submit the existing transaction first.".format(
+					self.equipment, existing_draft
+				),
+				title="Pending Draft Transaction"
+			)					
+
+
+
 
 	def update_consumed(self):
 		pol_type = frappe.db.get_value("Equipment", self.equipment, "hsd_type")
