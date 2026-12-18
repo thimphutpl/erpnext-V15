@@ -585,12 +585,14 @@ def has_upload_permission(doc, ptype="read", user=None):
 		return True
 	return doc.user_id == user
 
+
+
 def get_permission_query_conditions(user):
 	if not user: user = frappe.session.user
 	user_roles = frappe.get_roles(user)
-	if "HR User" in user_roles or "HR Manager" in user_roles or "Accounts User" in user_roles or "HR Support" in user_roles:
+	if "HR User" in user_roles or "HR Manager" in user_roles or "Accounts User" in user_roles:
 		return
-	if "Management" in user_roles:
+	if "Management" in user_roles or "HR Support" in user_roles:
 		return """(
 			name in (select e1.name
 				from `tabEmployee` as e1, `tabEmployee` as e2
@@ -620,9 +622,29 @@ def has_record_permission(doc, user):
 	if not user: user = frappe.session.user
 	user_roles = frappe.get_roles(user)
 
-	if "HR User" in user_roles or "HR Manager" in user_roles or "HR Support" in user_roles or "Accounts User" in user_roles:
+	if "HR User" in user_roles or "HR Manager" in user_roles or "Accounts User" in user_roles:
 		return True
-	else:			
+
+	elif "HR Support" in user_roles:
+		if frappe.db.exists("Employee", {"name":doc.name, "user_id": user}):
+			return True
+
+		if not doc.branch:
+			return False
+
+		assigned_branch = frappe.db.sql("""
+			select bi.branch
+			from `tabEmployee` a, `tabAssign Branch` ab, `tabBranch Item` bi
+			where a.user_id = %s
+			and ab.employee = a.name
+			and bi.parent = ab.name
+			and bi.branch = %s
+			limit 1
+		""", (user, doc.branch))
+
+		return bool(assigned_branch)
+
+	else:
 		if frappe.db.exists("Employee", {"name":doc.name, "user_id": user}):
 			return True
 		else:
