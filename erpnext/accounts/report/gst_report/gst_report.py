@@ -14,7 +14,7 @@ def execute(filters=None):
 
 
 def validate_filters(filters):
-	for field in ("branch", "from_date", "to_date", "account_head"):
+	for field in ("from_date", "to_date", "account_head"):
 		if not filters.get(field):
 			frappe.throw(_("{0} is required").format(_(frappe.unscrub(field))))
 
@@ -38,6 +38,7 @@ def get_columns():
 
 def get_data(filters):
 	filters.accounts = get_accounts(filters.account_head)
+	filters.branch = filters.get("branch") or ""
 
 	return frappe.db.sql(
 		"""
@@ -59,7 +60,7 @@ def get_data(filters):
 			AND stc.parenttype = 'Sales Invoice'
 		WHERE
 			si.docstatus = 1
-			AND si.branch = %(branch)s
+			AND (%(branch)s = '' OR si.branch = %(branch)s)
 			AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s
 			AND stc.account_head IN %(accounts)s
 		GROUP BY si.name, stc.account_head
@@ -84,7 +85,7 @@ def get_data(filters):
 			AND ptc.parenttype = 'Purchase Invoice'
 		WHERE
 			pi.docstatus = 1
-			AND pi.branch = %(branch)s
+			AND (%(branch)s = '' OR pi.branch = %(branch)s)
 			AND pi.posting_date BETWEEN %(from_date)s AND %(to_date)s
 			AND ptc.account_head IN %(accounts)s
 		GROUP BY pi.name, ptc.account_head

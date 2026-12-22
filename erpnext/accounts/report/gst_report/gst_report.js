@@ -3,37 +3,34 @@
 
 frappe.query_reports["GST Report"] = {
 	"filters": [
-
 		{
-			"fieldname":"branch",
-			"label": ("Branch"),
+			"fieldname": "branch",
+			"label": __("Branch"),
 			"fieldtype": "Link",
 			"options": "Branch",
-			"width": "100",
-			"reqd": 1
+			"width": "100"
 		},
 		{
-			"fieldname":"from_date",
-			"label": ("From Date"),
+			"fieldname": "from_date",
+			"label": __("From Date"),
 			"fieldtype": "Date",
 			"width": "100",
 			"reqd": 1
 		},
 		{
-			"fieldname":"to_date",
-			"label": ("To Date"),
+			"fieldname": "to_date",
+			"label": __("To Date"),
 			"fieldtype": "Date",
 			"width": "100",
 			"reqd": 1
 		},
 		{
-			"fieldname":"account_head",
-			"label": ("Account Head"),
+			"fieldname": "account_head",
+			"label": __("Account Head"),
 			"fieldtype": "Link",
 			"options": "Account",
 			"width": "100",
 			"reqd": 1
-		},
-
+		}
 	]
 };
