@@ -696,10 +696,54 @@ class calculate_taxes_and_totals:
 					# )
 
 					# item.net_amount = flt(item.net_amount - distributed_amount, item.precision("net_amount"))
-					self.doc.discount_amount = self.doc.total_add_ded
-					item.net_amount = (item.amount+((item.amount/self.doc.total)*self.doc.discount_amount))
+					# self.doc.discount_amount = self.doc.total_add_ded
+					# item.net_amount = (item.amount+((item.amount/self.doc.total)*self.doc.discount_amount))
 					# frappe.throw(str(item.net_amount))
+					# net_total += item.net_amount
+
+					self.doc.discount_amount = self.doc.total_add_ded
+
+					item.net_amount = (
+						item.amount
+						+ ((item.amount / self.doc.total) * self.doc.discount_amount)
+					)
+
+					# Apply rounding correction only for foreign currency Purchase Invoices
+					is_foreign_pi = (
+						self.doc.doctype == "Purchase Invoice"
+						and self.doc.currency != frappe.get_cached_value(
+							"Company", self.doc.company, "default_currency"
+						)
+						and not taxes
+						and not self.doc.get("is_return")
+					)
+
+					if is_foreign_pi:
+						item.net_amount = flt(
+							item.net_amount,
+							item.precision("net_amount")
+						)
+
 					net_total += item.net_amount
+
+					# Adjust accumulated rounding difference on the last item
+					if is_foreign_pi and i == len(self._items) - 1:
+						expected_net_total = flt(
+							self.doc.total + self.doc.discount_amount,
+							self.doc.precision("net_total")
+						)
+
+						rounding_difference = flt(
+							expected_net_total - net_total,
+							self.doc.precision("net_total")
+						)
+
+						item.net_amount = flt(
+							item.net_amount + rounding_difference,
+							item.precision("net_amount")
+						)
+
+
 					# discount amount rounding loss adjustment if no taxes
 					# if (
 					# 	self.doc.apply_discount_on == "Net Total"

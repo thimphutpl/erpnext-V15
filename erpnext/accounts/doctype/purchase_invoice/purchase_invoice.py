@@ -1030,7 +1030,6 @@ class PurchaseInvoice(BuyingController):
 		self.make_supplier_gl_entry(gl_entries)
 		self.make_item_gl_entries(gl_entries)
 		self.make_precision_loss_gl_entry(gl_entries)
-
 		self.make_tax_gl_entries(gl_entries)
 		self.make_internal_transfer_gl_entries(gl_entries)
 
@@ -1044,6 +1043,7 @@ class PurchaseInvoice(BuyingController):
 		total_debit = total_credit = 0
 		gls = []
 		# if self.discount_amount > 0:
+		# frappe.throw(str(gl_entries))
 		for a in gl_entries:
 			gls.append({"account":a.account, "Debit":a.debit, "Credit":a.credit})
 			if a.debit > 0:
