@@ -1666,20 +1666,42 @@ class Budget(Document):
         existing_budget = frappe.db.sql(
             """
             select
-                b.name, ba.account from `tabBudget` b, `tabBudget Account` ba
+                b.name, ba.account, ba.budget_activity, ba.budget_sub_activity
+            from `tabBudget` b, `tabBudget Account` ba
             where
                 ba.parent = b.name and b.docstatus < 2 and b.company = %s and ba.%s=%s and
-                b.fiscal_year=%s and b.name != %s and ba.account in (%s) """
+                b.fiscal_year=%s and b.name != %s and ba.account in (%s)
+            """
             % ("%s", budget_against_field, "%s", "%s", "%s", ",".join(["%s"] * len(accounts))),
             (self.company, budget_against, self.fiscal_year, self.name) + tuple(accounts),
-            as_dict=1)
+            as_dict=1,
+        )
+
         if existing_budget:
-            for d in existing_budget:
-                frappe.msgprint(
-                    _(
-                        "Another Budget record '{0}' already exists against {1} '{2}' and account '{3}' for fiscal year {4}"
-                    ).format(d.name, self.budget_against, budget_against, d.account, self.fiscal_year),raise_exception=True
-                )
+            existing_keys = {
+                (d.account, d.budget_activity, d.budget_sub_activity): d.name
+                for d in existing_budget
+            }
+
+            for d in self.accounts:
+                key = (d.account, d.budget_activity, d.budget_sub_activity)
+                if key in existing_keys:
+                    frappe.msgprint(
+                        _(
+                            "Another Budget record '{0}' already exists against {1} '{2}' "
+                            "for account '{3}', budget activity '{4}', budget sub activity '{5}' "
+                            "for fiscal year {6}"
+                        ).format(
+                            existing_keys[key],
+                            self.budget_against,
+                            budget_against,
+                            d.account,
+                            d.budget_activity or "",
+                            d.budget_sub_activity or "",
+                            self.fiscal_year,
+                        ),
+                        raise_exception=True,
+                    )                
 
     @frappe.whitelist()
     def get_consolidated_data(self):
