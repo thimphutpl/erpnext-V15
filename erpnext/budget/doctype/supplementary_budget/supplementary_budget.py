@@ -77,7 +77,7 @@ class SupplementaryBudget(Document):
 
         for d in self.items:
             query = f"""
-                SELECT b.name, ba.account, ba.budget_amount
+                SELECT b.name, ba.account, ba.budget_amount, ba.approved_budget
                 FROM `tabBudget` b, `tabBudget Account` ba
                 WHERE ba.parent = b.name
                   AND b.docstatus = 1
@@ -110,7 +110,7 @@ class SupplementaryBudget(Document):
                 frappe.throw(error_message)
 
             d.approved_budget = flt(
-            budget_exist[0].budget_amount,
+            budget_exist[0].approved_budget,
             2
         )
 
