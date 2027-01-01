@@ -109,7 +109,7 @@ def get_columns():
 
 
         {
-            "fieldname": "budget_amount",
+            "fieldname": "current_budget",
             "label": _("Current"),
             "fieldtype": "Currency",
             "width": 120
@@ -210,25 +210,25 @@ def get_data(filters):
 
             CASE
                 WHEN acc.parent_account LIKE '10 a%%'
-                THEN COALESCE(ba.approved_budget)
+                THEN COALESCE(ba.budget_amount)
                 ELSE 0
             END AS current_budget,
 
             CASE
                 WHEN acc.parent_account LIKE '10 b%%'
-                THEN COALESCE(ba.approved_budget)
+                THEN COALESCE(ba.budget_amount)
                 ELSE 0
             END AS capital_budget,
 
             CASE
                 WHEN acc.parent_account LIKE '10 c%%'
-                THEN COALESCE(ba.approved_budget)
+                THEN COALESCE(ba.budget_amount)
                 ELSE 0
             END AS lending_budget,
 
             CASE
                 WHEN acc.parent_account LIKE '10 d%%'
-                THEN COALESCE(ba.approved_budget)
+                THEN COALESCE(ba.budget_amount)
                 ELSE 0
             END AS repayment_budget
 
@@ -272,7 +272,7 @@ def get_data(filters):
 
     for row in data:
         row.total_budget = (
-            (row.budget_amount or 0)
+            (row.current_budget or 0)
             +
             (row.capital_budget or 0)
             +
